@@ -1,0 +1,76 @@
+# ==============================================================================
+# .gitignore estricto - SCF (Sistema de Cálculo de Finiquitos)
+# ==============================================================================
+
+# --- 1. Variables de entorno, secretos y llaves criptográficas ---
+.env
+.env.*
+*.env
+!.env.example
+!**/.env.example
+
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# --- 2. Dependencias y compilados (Python / Node.js / Vite / PHP) ---
+node_modules/
+vendor/
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+.vite/
+
+# --- 3. Bases de datos, respaldos y logs ---
+# Se excluyen volcados SQL salvo la plantilla DDL vacía del esquema inicial
+*.sql
+!backend/database/schema.sql
+
+*.bak
+*.backup
+*.dump
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db-wal
+*.db-shm
+*.log
+*.log.*
+logs/
+
+# --- 4. Archivos con datos reales o de pruebas ---
+uploads/
+storage/
+*.csv
+*.xlsx
+*.xls
+*.pdf
+
+# --- 5. Sistema operativo y configuraciones locales del IDE ---
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+*.sublime-*
+
+# --- 6. Scripts locales temporales / desarrollo ---
+scratch/
