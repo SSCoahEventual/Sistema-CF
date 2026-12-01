@@ -457,19 +457,36 @@ export default function CalculatorForm({
       {/* Columna Izquierda: Formulario Interactivo */}
       <div className="card">
         <div className="card-header">
-          <div className="card-title">
-            <User
-              className="text-emerald"
-              size={22}
-              style={{ color: "var(--accent-emerald)" }}
-            />
-            Datos del Servidor Público y Parámetros
+          <div className="calculator-card-heading">
+            <div className="card-title">
+              <User
+                className="text-emerald"
+                size={18}
+                style={{ color: "var(--accent-emerald)" }}
+              />
+              Datos del Servidor Público y Parámetros
+            </div>
+            <span className="badge badge-success">Cálculo LISR 2026</span>
           </div>
-          <span className="badge badge-success">Cálculo LISR 2026</span>
+          <button
+            type="button"
+            className="btn calculator-clear-header"
+            onClick={() => {
+              savedDocument.current = null;
+              setFormData(initialFormState);
+              setCalculoRes(null);
+              setErrorMsg("");
+              if (onCancelEdit) onCancelEdit();
+            }}
+          >
+            <RotateCcw size={15} />
+            Limpiar Formulario
+          </button>
         </div>
 
         {editingFiniquitoId && (
           <div
+            className="editing-mode-banner"
             style={{
               background: "rgba(59, 130, 246, 0.12)",
               border: "1px solid rgba(59, 130, 246, 0.3)",
@@ -545,7 +562,7 @@ export default function CalculatorForm({
           }}
         >
           <div className="form-grid">
-            <div className="form-group full-width">
+            <div className="form-group calculator-name-field">
               <label>Nombre Completo del Trabajador</label>
               <input
                 type="text"
@@ -896,7 +913,7 @@ export default function CalculatorForm({
 
             {/* Widget de Cuadre Automático a Monto Deseado */}
             <div
-              className="form-group full-width"
+              className="form-group full-width inverse-calculation-card"
               style={{
                 marginTop: "0.4rem",
                 marginBottom: "0.4rem",
@@ -1103,35 +1120,31 @@ export default function CalculatorForm({
             )}
 
             {/* Sección Deducciones Adicionales */}
-            <div
-              className="form-group full-width"
-              style={{ marginTop: "0.75rem" }}
-            >
-              <label style={{ color: "var(--accent-amber)" }}>
+            <div className="deductions-card">
+              <label className="deductions-title">
                 Deducciones y Descuentos Adicionales ($)
               </label>
-            </div>
+              <div className="deduction-row">
+                <label>Viáticos No Comprobados</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  name="viaticos_no_comprobados"
+                  value={formData.viaticos_no_comprobados}
+                  onChange={handleInputChange}
+                />
+              </div>
 
-            <div className="form-group">
-              <label>Viáticos No Comprobados</label>
-              <input
-                type="number"
-                step="0.01"
-                name="viaticos_no_comprobados"
-                value={formData.viaticos_no_comprobados}
-                onChange={handleInputChange}
-              />
-            </div>
-
-            <div className="form-group">
-              <label>Quincenas No Devengadas</label>
-              <input
-                type="number"
-                step="0.01"
-                name="quincenas_no_devengadas"
-                value={formData.quincenas_no_devengadas}
-                onChange={handleInputChange}
-              />
+              <div className="deduction-row">
+                <label>Quincenas No Devengadas</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  name="quincenas_no_devengadas"
+                  value={formData.quincenas_no_devengadas}
+                  onChange={handleInputChange}
+                />
+              </div>
             </div>
           </div>
 
@@ -1143,7 +1156,7 @@ export default function CalculatorForm({
               gap: "0.75rem",
             }}
           >
-            <div style={{ display: "flex", gap: "1rem" }}>
+            <div className="calculator-bottom-actions" style={{ display: "flex", gap: "1rem" }}>
               <button
                 type="button"
                 className="btn"

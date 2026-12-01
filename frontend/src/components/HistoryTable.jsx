@@ -174,7 +174,7 @@ export default function HistoryTable({ onEditFiniquito }) {
                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                       <button
                         onClick={() => verDetalle(f.id)}
-                        className="btn btn-secondary"
+                        className="btn history-action-view"
                         style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem' }}
                         title="Ver Recibo Oficial"
                       >
@@ -185,8 +185,8 @@ export default function HistoryTable({ onEditFiniquito }) {
                       {hasPermission('finiquitos:editar') && (
                         <button
                           onClick={() => onEditFiniquito && onEditFiniquito(f.id)}
-                          className="btn btn-secondary"
-                          style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem', background: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6', borderColor: 'rgba(59, 130, 246, 0.3)' }}
+                          className="btn history-action-edit"
+                          style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem' }}
                           title="Re-editar Finiquito"
                         >
                           <Edit size={14} />
@@ -197,8 +197,8 @@ export default function HistoryTable({ onEditFiniquito }) {
                       {hasPermission('finiquitos:historial:eliminar') && (
                         <button
                           onClick={() => eliminarRegistro(f.id)}
-                          className="btn"
-                          style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem', background: 'rgba(244, 63, 94, 0.15)', color: '#f43f5e' }}
+                          className="btn history-action-delete"
+                          style={{ padding: '0.35rem 0.65rem', fontSize: '0.8rem' }}
                           title="Eliminar Finiquito"
                         >
                           <Trash2 size={14} />
@@ -220,7 +220,7 @@ export default function HistoryTable({ onEditFiniquito }) {
       </div>
       {/* Modal para ver Recibo Imprimible */}
       {modalOpen && selectedFiniquito && (
-        <div style={{
+        <div className="receipt-modal-overlay" style={{
           position: 'fixed',
           top: 0, left: 0, right: 0, bottom: 0,
           background: 'rgba(0,0,0,0.75)',
@@ -231,7 +231,7 @@ export default function HistoryTable({ onEditFiniquito }) {
           zIndex: 1000,
           padding: '2rem'
         }}>
-          <div style={{
+          <div className="receipt-modal-container" style={{
             background: 'var(--bg-card)',
             border: '1px solid var(--border-color)',
             borderRadius: '16px',
@@ -241,9 +241,9 @@ export default function HistoryTable({ onEditFiniquito }) {
             overflowY: 'auto',
             padding: '1.5rem'
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }} className="no-print">
-              <h3 style={{ fontSize: '1.2rem', fontWeight: 'bold' }}>Detalle de Recibo de Finiquito</h3>
-              <button onClick={() => setModalOpen(false)} className="btn btn-secondary">Cerrar</button>
+            <div className="receipt-modal-header no-print">
+              <h3>Detalle de Recibo de Finiquito</h3>
+              <button onClick={() => setModalOpen(false)} className="btn receipt-modal-close">Cerrar</button>
             </div>
 
             <ReceiptPrintView

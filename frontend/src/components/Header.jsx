@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calculator, History, Settings, FileText, LogOut, UserCheck, ShieldAlert, Users } from 'lucide-react';
+import { Calculator, History, Settings, LogOut, UserCheck, ShieldAlert, Users } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
 export default function Header({ activeTab, setActiveTab, onOpenConfig }) {
@@ -8,8 +8,8 @@ export default function Header({ activeTab, setActiveTab, onOpenConfig }) {
   return (
     <header className="app-header no-print">
       <div className="brand-badge">
-        <div className="brand-logo">
-          <FileText size={22} />
+        <div className="brand-logo" aria-label="Secretaría de Salud">
+          <span aria-hidden="true">SS</span>
         </div>
         <div>
           <div className="brand-title">Sistema de Finiquitos</div>
