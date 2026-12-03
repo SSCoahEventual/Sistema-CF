@@ -1,8 +1,8 @@
 import React from 'react';
-import { Calculator, History, Settings, LogOut, UserCheck, ShieldAlert, Users } from 'lucide-react';
+import { Calculator, History, Settings, LogOut, UserCheck, ShieldAlert, Users, Moon, Sun } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
-export default function Header({ activeTab, setActiveTab, onOpenConfig }) {
+export default function Header({ activeTab, setActiveTab, onOpenConfig, theme, onToggleTheme }) {
   const { user, logout, hasPermission } = useAuth();
 
   return (
@@ -22,9 +22,11 @@ export default function Header({ activeTab, setActiveTab, onOpenConfig }) {
           <button
             className={`nav-tab ${activeTab === 'calculadora' ? 'active' : ''}`}
             onClick={() => setActiveTab('calculadora')}
+            aria-label="Calculadora"
+            title="Calculadora"
           >
             <Calculator size={18} />
-            Calculadora
+            <span>Calculadora</span>
           </button>
         )}
 
@@ -32,9 +34,11 @@ export default function Header({ activeTab, setActiveTab, onOpenConfig }) {
           <button
             className={`nav-tab ${activeTab === 'historial' ? 'active' : ''}`}
             onClick={() => setActiveTab('historial')}
+            aria-label="Historial"
+            title="Historial"
           >
             <History size={18} />
-            Historial
+            <span>Historial</span>
           </button>
         )}
 
@@ -43,9 +47,10 @@ export default function Header({ activeTab, setActiveTab, onOpenConfig }) {
             className={`nav-tab ${activeTab === 'usuarios' ? 'active' : ''}`}
             onClick={() => setActiveTab('usuarios')}
             title="Gestión de Cuentas y Usuarios"
+            aria-label="Usuarios"
           >
             <Users size={18} />
-            Usuarios
+            <span>Usuarios</span>
           </button>
         )}
 
@@ -54,9 +59,10 @@ export default function Header({ activeTab, setActiveTab, onOpenConfig }) {
             className={`nav-tab ${activeTab === 'bitacora' ? 'active' : ''}`}
             onClick={() => setActiveTab('bitacora')}
             title="Ver Bitácora de Auditoría y Eventos"
+            aria-label="Bitácora"
           >
             <ShieldAlert size={18} />
-            Bitácora
+            <span>Bitácora</span>
           </button>
         )}
 
@@ -64,9 +70,11 @@ export default function Header({ activeTab, setActiveTab, onOpenConfig }) {
           <button
             className="nav-tab"
             onClick={onOpenConfig}
+            aria-label="Parámetros Fiscales"
+            title="Parámetros Fiscales"
           >
             <Settings size={18} />
-            Parámetros Fiscales
+            <span>Parámetros Fiscales</span>
           </button>
         )}
       </nav>
@@ -83,12 +91,28 @@ export default function Header({ activeTab, setActiveTab, onOpenConfig }) {
           </div>
 
           <button
+            type="button"
+            className="theme-toggle"
+            onClick={onToggleTheme}
+            aria-pressed={theme === 'dark'}
+            aria-label={theme === 'dark' ? 'Desactivar modo oscuro' : 'Activar modo oscuro'}
+            title={theme === 'dark' ? 'Desactivar modo oscuro' : 'Activar modo oscuro'}
+          >
+            {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+            <span>Modo oscuro</span>
+            <span className="theme-toggle-track" aria-hidden="true">
+              <span className="theme-toggle-thumb" />
+            </span>
+          </button>
+
+          <button
             onClick={logout}
             className="btn-logout"
             title="Cerrar Sesión"
           >
             <LogOut size={16} />
           </button>
+
         </div>
       )}
     </header>

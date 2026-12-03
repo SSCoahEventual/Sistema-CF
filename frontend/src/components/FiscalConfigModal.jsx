@@ -13,6 +13,7 @@ export default function FiscalConfigModal({ isOpen, onClose, onConfigSaved }) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
+  const [isClosing, setIsClosing] = useState(false);
 
   const cargarConfiguracion = async () => {
     setLoading(true);
@@ -34,9 +35,16 @@ export default function FiscalConfigModal({ isOpen, onClose, onConfigSaved }) {
 
   useEffect(() => {
     if (isOpen) {
+      setIsClosing(false);
       cargarConfiguracion();
     }
   }, [isOpen]);
+
+  const handleClose = () => {
+    if (isClosing) return;
+    setIsClosing(true);
+    window.setTimeout(onClose, 240);
+  };
 
   const handleTablaIsrChange = (index, field, value) => {
     if (!isAdmin) return;
@@ -85,7 +93,7 @@ export default function FiscalConfigModal({ isOpen, onClose, onConfigSaved }) {
         if (onConfigSaved) onConfigSaved();
         setTimeout(() => {
           setMsg('');
-          onClose();
+          handleClose();
         }, 1200);
       } else {
         const errData = await res.json();
@@ -101,47 +109,21 @@ export default function FiscalConfigModal({ isOpen, onClose, onConfigSaved }) {
   if (!isOpen) return null;
 
   return (
-    <div style={{
-      position: 'fixed',
-      top: 0, left: 0, right: 0, bottom: 0,
-      background: 'rgba(0,0,0,0.8)',
-      backdropFilter: 'blur(8px)',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      zIndex: 1000,
-      padding: '1.5rem'
-    }}>
-      <div style={{
-        background: 'var(--bg-card)',
-        border: '1px solid var(--border-color)',
-        borderRadius: '16px',
-        maxWidth: '900px',
-        width: '100%',
-        maxHeight: '92vh',
-        display: 'flex',
-        flexDirection: 'column',
-        boxShadow: 'var(--shadow-lg)'
-      }}>
+    <div className={`fiscal-modal-backdrop${isClosing ? ' is-closing' : ''}`}>
+      <div className={`fiscal-modal-container${isClosing ? ' is-closing' : ''}`}>
         {/* Modal Header */}
-        <div style={{
-          padding: '1.25rem 1.75rem',
-          borderBottom: '1px solid var(--border-color)',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center'
-        }}>
-          <div style={{ fontSize: '1.25rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-            <Settings size={22} style={{ color: 'var(--accent-emerald)' }} />
+        <div className="fiscal-modal-header">
+          <div className="fiscal-modal-title">
+            <Settings size={22} />
             Parámetros Fiscales y Tarifa Art. 96 LISR {!isAdmin && '(Modo Solo Consulta)'}
           </div>
-          <button onClick={onClose} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}>
+          <button onClick={handleClose} className="fiscal-modal-close" aria-label="Cerrar parámetros fiscales">
             <X size={22} />
           </button>
         </div>
 
         {/* Modal Content */}
-        <div style={{ padding: '1.5rem 1.75rem', overflowY: 'auto', flex: 1 }}>
+        <div className="fiscal-modal-content">
           {!isAdmin && (
             <div style={{
               background: 'rgba(59, 130, 246, 0.15)',
@@ -223,7 +205,7 @@ export default function FiscalConfigModal({ isOpen, onClose, onConfigSaved }) {
           {loading ? (
             <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--text-muted)' }}>Cargando tarifa...</div>
           ) : (
-            <div style={{ border: '1px solid var(--border-color)', borderRadius: '10px', overflow: 'hidden' }}>
+            <div className="fiscal-table-wrapper">
               <table className="data-table">
                 <thead>
                   <tr>
@@ -297,14 +279,8 @@ export default function FiscalConfigModal({ isOpen, onClose, onConfigSaved }) {
         </div>
 
         {/* Modal Footer */}
-        <div style={{
-          padding: '1.25rem 1.75rem',
-          borderTop: '1px solid var(--border-color)',
-          display: 'flex',
-          justifyContent: 'flex-end',
-          gap: '1rem'
-        }}>
-          <button onClick={onClose} className="btn btn-secondary">
+        <div className="fiscal-modal-footer">
+          <button onClick={handleClose} className="btn btn-secondary">
             {isAdmin ? 'Cancelar' : 'Cerrar'}
           </button>
           {isAdmin && (
