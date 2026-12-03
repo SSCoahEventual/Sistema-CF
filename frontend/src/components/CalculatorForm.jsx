@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
   User,
+  Briefcase,
   Calendar,
   DollarSign,
   ShieldAlert,
@@ -12,6 +13,7 @@ import {
 } from "lucide-react";
 import ReceiptPrintView from "./ReceiptPrintView";
 import { useAuth } from "../context/AuthContext";
+import "./CalculatorForm.css";
 
 const initialFormState = {
   nombre_completo: "",
@@ -457,19 +459,36 @@ export default function CalculatorForm({
       {/* Columna Izquierda: Formulario Interactivo */}
       <div className="card">
         <div className="card-header">
-          <div className="card-title">
-            <User
-              className="text-emerald"
-              size={22}
-              style={{ color: "var(--accent-emerald)" }}
-            />
-            Datos del Servidor Público y Parámetros
+          <div className="calculator-card-heading">
+            <div className="card-title">
+              <User
+                className="text-emerald"
+                size={18}
+                style={{ color: "var(--accent-emerald)" }}
+              />
+              Datos del Servidor Público y Parámetros
+            </div>
+            <span className="badge badge-success">Cálculo LISR 2026</span>
           </div>
-          <span className="badge badge-success">Cálculo LISR 2026</span>
+          <button
+            type="button"
+            className="btn calculator-clear-header"
+            onClick={() => {
+              savedDocument.current = null;
+              setFormData(initialFormState);
+              setCalculoRes(null);
+              setErrorMsg("");
+              if (onCancelEdit) onCancelEdit();
+            }}
+          >
+            <RotateCcw size={15} />
+            Limpiar Formulario
+          </button>
         </div>
 
         {editingFiniquitoId && (
           <div
+            className="editing-mode-banner"
             style={{
               background: "rgba(59, 130, 246, 0.12)",
               border: "1px solid rgba(59, 130, 246, 0.3)",
@@ -544,8 +563,14 @@ export default function CalculatorForm({
             ejecutarCalculo(true);
           }}
         >
-          <div className="form-grid">
-            <div className="form-group full-width">
+          <div className="form-grid calculator-form-sections">
+            <section className="calculator-section calculator-section-full">
+              <div className="calculator-section-heading">
+                <User size={15} aria-hidden="true" />
+                <h3>Información del trabajador</h3>
+              </div>
+              <div className="calculator-section-fields worker-fields">
+            <div className="form-group calculator-name-field">
               <label>Nombre Completo del Trabajador</label>
               <input
                 type="text"
@@ -624,6 +649,15 @@ export default function CalculatorForm({
               />
             </div>
 
+              </div>
+            </section>
+
+            <section className="calculator-section calculator-section-full">
+              <div className="calculator-section-heading">
+                <Briefcase size={15} aria-hidden="true" />
+                <h3>Información laboral</h3>
+              </div>
+              <div className="calculator-section-fields employment-fields">
             <div className="form-group">
               <label>Organismo / Dependencia</label>
               <input
@@ -668,6 +702,16 @@ export default function CalculatorForm({
               </select>
             </div>
 
+              </div>
+            </section>
+
+            <div className="calculator-section-row calculator-dates-row">
+              <section className="calculator-section">
+                <div className="calculator-section-heading">
+                  <Calendar size={15} aria-hidden="true" />
+                  <h3>Fechas y percepciones</h3>
+                </div>
+                <div className="calculator-section-fields date-fields">
             <div className="form-group">
               <label>Fecha de Ingreso</label>
               <input
@@ -702,6 +746,15 @@ export default function CalculatorForm({
               />
             </div>
 
+                </div>
+              </section>
+
+              <section className="calculator-section">
+                <div className="calculator-section-heading">
+                  <Calendar size={15} aria-hidden="true" />
+                  <h3>Vacaciones y días pendientes</h3>
+                </div>
+                <div className="calculator-section-fields vacation-fields">
             <div className="form-group">
               <label
                 style={{ display: "flex", alignItems: "center", gap: "6px" }}
@@ -893,10 +946,13 @@ export default function CalculatorForm({
                 </div>
               )}
             </div>
+                </div>
+              </section>
+            </div>
 
             {/* Widget de Cuadre Automático a Monto Deseado */}
             <div
-              className="form-group full-width"
+              className="form-group full-width inverse-calculation-card"
               style={{
                 marginTop: "0.4rem",
                 marginBottom: "0.4rem",
@@ -1026,10 +1082,14 @@ export default function CalculatorForm({
             </div>
 
             {/* Switch de Indemnización */}
-            <div
-              className="form-group full-width"
-              style={{ marginTop: "0.5rem" }}
-            >
+            <div className="calculator-section-row calculator-financial-row">
+              <section className="calculator-section indemnity-section">
+                <div className="calculator-section-heading">
+                  <ShieldAlert size={15} aria-hidden="true" />
+                  <h3>Indemnización</h3>
+                </div>
+                <div className="calculator-section-fields indemnity-fields">
+            <div className="form-group full-width">
               <div className="switch-container">
                 <div>
                   <div className="switch-label">
@@ -1102,48 +1162,46 @@ export default function CalculatorForm({
               </>
             )}
 
+                </div>
+              </section>
+
+              <section className="calculator-section deductions-section">
+                <div className="calculator-section-heading">
+                  <DollarSign size={15} aria-hidden="true" />
+                  <h3>Deducciones y Descuentos Adicionales ($)</h3>
+                </div>
+                <div className="calculator-section-fields deductions-fields">
             {/* Sección Deducciones Adicionales */}
-            <div
-              className="form-group full-width"
-              style={{ marginTop: "0.75rem" }}
-            >
-              <label style={{ color: "var(--accent-amber)" }}>
-                Deducciones y Descuentos Adicionales ($)
-              </label>
-            </div>
+            <div className="deductions-card">
+              <div className="deduction-row">
+                <label>Viáticos No Comprobados</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  name="viaticos_no_comprobados"
+                  value={formData.viaticos_no_comprobados}
+                  onChange={handleInputChange}
+                />
+              </div>
 
-            <div className="form-group">
-              <label>Viáticos No Comprobados</label>
-              <input
-                type="number"
-                step="0.01"
-                name="viaticos_no_comprobados"
-                value={formData.viaticos_no_comprobados}
-                onChange={handleInputChange}
-              />
+              <div className="deduction-row">
+                <label>Quincenas No Devengadas</label>
+                <input
+                  type="number"
+                  step="0.01"
+                  name="quincenas_no_devengadas"
+                  value={formData.quincenas_no_devengadas}
+                  onChange={handleInputChange}
+                />
+              </div>
             </div>
-
-            <div className="form-group">
-              <label>Quincenas No Devengadas</label>
-              <input
-                type="number"
-                step="0.01"
-                name="quincenas_no_devengadas"
-                value={formData.quincenas_no_devengadas}
-                onChange={handleInputChange}
-              />
+                </div>
+              </section>
             </div>
           </div>
 
-          <div
-            style={{
-              marginTop: "1.5rem",
-              display: "flex",
-              flexDirection: "column",
-              gap: "0.75rem",
-            }}
-          >
-            <div style={{ display: "flex", gap: "1rem" }}>
+          <div className="calculator-form-footer">
+            <div className="calculator-bottom-actions" style={{ display: "flex", gap: "1rem" }}>
               <button
                 type="button"
                 className="btn"
@@ -1167,17 +1225,7 @@ export default function CalculatorForm({
               </button>
             </div>
 
-            <div
-              style={{
-                fontSize: "0.78rem",
-                color: "var(--accent-emerald)",
-                background: "rgba(16, 185, 129, 0.1)",
-                border: "1px solid rgba(16, 185, 129, 0.2)",
-                padding: "0.6rem 0.8rem",
-                borderRadius: "8px",
-                textAlign: "center",
-              }}
-            >
+            <div className="calculator-save-policy">
               🖨️ <strong>Políticas de Guardado:</strong> El finiquito se
               guardará en el Historial al hacer clic en{" "}
               <strong>Imprimir Soporte Completo</strong>. Los nuevos cálculos crean un folio; las ediciones conservan sus versiones anteriores.

@@ -17,20 +17,25 @@ export default function ReceiptPrintView({
 
   if (!calculoData || !calculoData.calculo) {
     return (
-      <div
-        className="card"
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          minHeight: "400px",
-          color: "var(--text-muted)",
-        }}
-      >
-        <p>
-          Ingresa los datos del servidor público y calcula el finiquito para
-          visualizar el soporte oficial.
-        </p>
+      <div className="card support-official-card support-empty-card">
+        <div className="support-official-header">
+          <div className="support-official-title">
+            <ShieldCheck size={18} />
+            <h3>Soporte Oficial</h3>
+          </div>
+          <span className="support-status">En espera</span>
+        </div>
+        <div className="support-empty-message">
+          <ShieldCheck size={34} />
+          <p>
+            Ingresa los datos del servidor público y calcula el finiquito para
+            visualizar el soporte oficial.
+          </p>
+        </div>
+        <button type="button" className="support-print-placeholder" disabled>
+          <Printer size={16} />
+          Imprimir Soporte Completo
+        </button>
       </div>
     );
   }
@@ -325,7 +330,7 @@ export default function ReceiptPrintView({
     <div>
       {/* Control Bar (Pantalla) */}
       <div
-        className="no-print"
+        className="no-print support-control-bar"
         style={{
           display: "flex",
           justifyContent: "space-between",

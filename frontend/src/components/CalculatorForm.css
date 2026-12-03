@@ -1,0 +1,378 @@
+.app-container .calculator-grid .calculator-form-sections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.app-container .calculator-grid .calculator-section {
+  min-width: 0;
+  padding: 9px;
+  border: 1px solid #cdd5e2;
+  border-radius: 8px;
+  background: #f2f5fa;
+}
+
+.app-container .calculator-grid .calculator-section-full,
+.app-container .calculator-grid .calculator-section-row {
+  grid-column: 1 / -1;
+}
+
+.app-container .calculator-grid .calculator-section-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.app-container .calculator-grid .calculator-section-heading {
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  padding: 6px 9px;
+  border: 1px solid #d5cfdf;
+  border-radius: 6px;
+  background: #e4e0ee;
+  color: #17243b;
+}
+
+.app-container .calculator-grid .calculator-section-heading svg {
+  flex: 0 0 auto;
+  color: #70418c;
+}
+
+.app-container .calculator-grid .calculator-section-heading h3 {
+  min-width: 0;
+  margin: 0;
+  color: #17243b;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-container .calculator-grid .calculator-section-fields {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 10px;
+}
+
+.app-container .calculator-grid .calculator-section-fields > .form-group {
+  min-width: 0;
+  margin: 0;
+}
+
+.app-container .calculator-grid .worker-fields .calculator-name-field {
+  grid-column: span 2;
+}
+
+.app-container .calculator-grid .calculator-section-fields label {
+  min-height: 14px;
+  color: #526681;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-transform: none;
+}
+
+.app-container .calculator-grid .calculator-section-fields input:not([type="checkbox"]),
+.app-container .calculator-grid .calculator-section-fields select {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid #cdd5e2;
+  border-radius: 6px;
+  background: #f8fafc;
+  color: #17243b;
+  font-size: 13px;
+  text-transform: none;
+}
+
+.app-container .calculator-grid .calculator-section-fields input:focus,
+.app-container .calculator-grid .calculator-section-fields select:focus {
+  border-color: #70418c;
+  box-shadow: 0 0 0 2px rgba(112, 65, 140, 0.12);
+}
+
+.app-container .calculator-grid .calculator-section-fields input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  min-height: 16px;
+  accent-color: #70418c;
+}
+
+.app-container .calculator-grid .calculator-section-fields .calculator-name-field {
+  grid-column: span 2;
+}
+
+.app-container .calculator-grid .date-fields,
+.app-container .calculator-grid .vacation-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.app-container .calculator-grid .calculator-form-sections > .inverse-calculation-card {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: block;
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  border: 1px solid #cdd5e2 !important;
+  border-radius: 8px !important;
+  background: #f2f5fa !important;
+  color: #17243b;
+}
+
+.app-container .calculator-grid .inverse-calculation-card > div:first-child {
+  align-items: center !important;
+  margin-bottom: 8px !important;
+}
+
+.app-container .calculator-grid .inverse-calculation-card > div:first-child > div {
+  color: #17243b !important;
+  font-size: 13px !important;
+}
+
+.app-container .calculator-grid .inverse-calculation-card > div:first-child > div svg {
+  color: #70418c;
+}
+
+.app-container .calculator-grid .inverse-calculation-card > div:first-child > span {
+  color: #526681 !important;
+  font-size: 11px !important;
+}
+
+.app-container .calculator-grid .inverse-calculation-card > div:nth-child(2) {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(190px, 0.8fr) auto;
+  gap: 8px !important;
+  align-items: center;
+}
+
+.app-container .calculator-grid .inverse-calculation-card > div:nth-child(2) > div {
+  min-width: 0 !important;
+}
+
+.app-container .calculator-grid .inverse-calculation-card input,
+.app-container .calculator-grid .inverse-calculation-card select {
+  width: 100%;
+  height: 36px !important;
+  min-height: 36px;
+  padding: 7px 9px !important;
+  border: 1px solid #cdd5e2 !important;
+  border-radius: 6px !important;
+  background: #f8fafc !important;
+  color: #17243b !important;
+  font-size: 13px !important;
+}
+
+.app-container .calculator-grid .inverse-calculation-card button {
+  min-height: 36px;
+  padding: 0 12px !important;
+  border: 1px solid #70418c !important;
+  border-radius: 6px !important;
+  background: #70418c !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+}
+
+.app-container .calculator-grid .calculator-financial-row {
+  align-items: start;
+}
+
+.app-container .calculator-grid .indemnity-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.app-container .calculator-grid .indemnity-fields > .form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.app-container .calculator-grid .switch-container {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #cdd5e2;
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.app-container .calculator-grid .switch-container > div:first-child {
+  min-width: 0;
+}
+
+.app-container .calculator-grid .switch-label {
+  color: #17243b;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.app-container .calculator-grid .switch-sub {
+  margin-top: 3px;
+  color: #526681;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.app-container .calculator-grid .toggle-switch {
+  flex: 0 0 auto;
+  background: #aab6c8;
+}
+
+.app-container .calculator-grid .toggle-switch.checked {
+  background: #70418c;
+}
+
+.app-container .calculator-grid .deductions-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.app-container .calculator-grid .deduction-row,
+.app-container .calculator-grid .deduction-row + .deduction-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+
+.app-container .calculator-grid .deduction-row label {
+  min-height: 0;
+  color: #526681;
+  font-size: 11px;
+  line-height: 1.25;
+  text-transform: none;
+}
+
+.app-container .calculator-grid .deduction-row input {
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  text-align: right;
+}
+
+.app-container .calculator-grid .calculator-form-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.app-container .calculator-grid .calculator-save-policy {
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border: 1px solid #c7e2cf;
+  border-radius: 7px;
+  background: #eaf5ed;
+  color: #28643b;
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+@media (max-width: 900px) {
+  .app-container .calculator-grid .worker-fields,
+  .app-container .calculator-grid .employment-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-container .calculator-grid .worker-fields .calculator-name-field {
+    grid-column: 1 / -1;
+  }
+
+  .app-container .calculator-grid .date-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-container .calculator-grid .date-fields > .form-group:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 700px) {
+  .app-container .calculator-grid .calculator-dates-row,
+  .app-container .calculator-grid .calculator-financial-row {
+    grid-template-columns: 1fr;
+  }
+
+  .app-container .calculator-grid .date-fields,
+  .app-container .calculator-grid .vacation-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .app-container .calculator-grid .date-fields > .form-group:last-child {
+    grid-column: auto;
+  }
+
+  .app-container .calculator-grid .inverse-calculation-card > div:nth-child(2) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .app-container .calculator-grid .inverse-calculation-card > div:nth-child(2) > div:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .app-container .calculator-grid .inverse-calculation-card > div:nth-child(2) > button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 460px) {
+  .app-container .calculator-grid .calculator-form-sections {
+    grid-template-columns: 1fr;
+  }
+
+  .app-container .calculator-grid .calculator-section-full,
+  .app-container .calculator-grid .calculator-section-row,
+  .app-container .calculator-grid .calculator-form-sections > .inverse-calculation-card {
+    grid-column: 1;
+  }
+
+  .app-container .calculator-grid .worker-fields,
+  .app-container .calculator-grid .employment-fields,
+  .app-container .calculator-grid .date-fields,
+  .app-container .calculator-grid .vacation-fields,
+  .app-container .calculator-grid .indemnity-fields,
+  .app-container .calculator-grid .deductions-card {
+    grid-template-columns: 1fr;
+  }
+
+  .app-container .calculator-grid .worker-fields .calculator-name-field,
+  .app-container .calculator-grid .indemnity-fields > .form-group.full-width,
+  .app-container .calculator-grid .date-fields > .form-group:last-child {
+    grid-column: 1;
+  }
+
+  .app-container .calculator-grid .inverse-calculation-card > div:first-child {
+    align-items: flex-start !important;
+    flex-direction: column;
+  }
+
+  .app-container .calculator-grid .inverse-calculation-card > div:nth-child(2) {
+    grid-template-columns: 1fr;
+  }
+
+  .app-container .calculator-grid .inverse-calculation-card > div:nth-child(2) > div:first-child {
+    grid-column: 1;
+  }
+}

@@ -10,6 +10,15 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 
 function MainAppContent() {
   const { user, loading, hasPermission } = useAuth();
+  const [theme, setTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem('finiquitos-theme') === 'dark'
+        ? 'dark'
+        : 'light';
+    } catch {
+      return 'light';
+    }
+  });
   const [activeTab, setActiveTab] = useState('calculadora');
   const [configOpen, setConfigOpen] = useState(false);
   const [historyTrigger, setHistoryTrigger] = useState(0);
@@ -39,6 +48,14 @@ function MainAppContent() {
     setEditingFiniquitoId(null);
   };
 
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('finiquitos-theme', theme);
+    } catch {
+      // The selected theme remains available for the current app session.
+    }
+  }, [theme]);
+
   if (loading) {
     return (
       <div className="login-loading-screen">
@@ -53,11 +70,13 @@ function MainAppContent() {
   }
 
   return (
-    <div className="app-container">
+    <div className="app-container" data-theme={theme}>
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onOpenConfig={() => setConfigOpen(true)}
+        theme={theme}
+        onToggleTheme={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
       />
 
       <main className="app-content">
