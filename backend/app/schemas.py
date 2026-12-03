@@ -83,6 +83,10 @@ class CalculoRequest(BaseModel):
     dias_trabajados_anio: Optional[int] = Field(default=None, ge=0, le=366)
     dias_vacaciones_disfrutados: float = Field(default=0.0, ge=0, le=99999999)
     dias_vacaciones_periodo_anterior: float = Field(default=0.0, ge=0, le=99999999)
+    dias_aguinaldo_disfrutados: float = Field(default=0.0, ge=0, le=99999999)
+    aguinaldo_disfrutado: bool = False
+    dias_prima_vacacional_disfrutados: float = Field(default=0.0, ge=0, le=99999999)
+    prima_vacacional_disfrutada: bool = False
     aplica_indemnizacion: bool = False
     dias_indemnizacion: float = Field(default=30.0, ge=0, le=100000)
     incluye_20_dias_anio: bool = False

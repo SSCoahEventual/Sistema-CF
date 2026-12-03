@@ -179,6 +179,68 @@ class RegressionTests(unittest.TestCase):
         self.assertIsNone(detail["calculo"])
         self.assertEqual(detail["neto_pagar"], saved["calculo"]["totales"]["neto_pagar"])
 
+    def test_aguinaldo_disfrutado_api_persistence_and_cuadre(self):
+        baseline = self.create()
+        base_ag = next(d for d in baseline["calculo"]["detalles"] if d["concepto"] == "AGUINALDO")
+
+        parcial = self.create(dias_aguinaldo_disfrutados=5)
+        parcial_ag = next(d for d in parcial["calculo"]["detalles"] if d["concepto"] == "AGUINALDO")
+        self.assertLess(parcial_ag["bruto"], base_ag["bruto"])
+        self.assertEqual(parcial["calculo"]["antiguedad"]["dias_aguinaldo_disfrutados"], 5.0)
+
+        completo = self.create(aguinaldo_disfrutado=True)
+        completo_ag = next(d for d in completo["calculo"]["detalles"] if d["concepto"] == "AGUINALDO")
+        self.assertEqual(completo_ag["bruto"], 0.0)
+        self.assertEqual(completo["calculo"]["antiguedad"]["dias_aguinaldo"], 0.0)
+        self.assertTrue(completo["calculo"]["antiguedad"]["aguinaldo_disfrutado"])
+
+        detail = self.client.get(f'/api/finiquitos/{completo["finiquito_id"]}', headers=self.headers).json()
+        self.assertTrue(detail["parametros_calculo"]["aguinaldo_disfrutado"])
+
+        cuadre = self.client.post("/api/cuadrar-monto", json={
+            **self.payload,
+            "aguinaldo_disfrutado": True,
+            "monto_objetivo": 12000.0,
+            "tipo_objetivo": "NETO",
+        }, headers=self.headers)
+        self.assertEqual(cuadre.status_code, 200, cuadre.text)
+        cuadre_ag = next(d for d in cuadre.json()["calculo"]["detalles"] if d["concepto"] == "AGUINALDO")
+        self.assertEqual(cuadre_ag["bruto"], 0.0)
+
+        invalid = self.client.post("/api/calculo", json={**self.payload, "dias_aguinaldo_disfrutados": -1}, headers=self.headers)
+        self.assertEqual(invalid.status_code, 422)
+
+    def test_prima_vacacional_disfrutada_api_persistence_and_cuadre(self):
+        baseline = self.create()
+        base_pv = next(d for d in baseline["calculo"]["detalles"] if d["concepto"] == "PRIMA VACACIONAL")
+
+        parcial = self.create(dias_prima_vacacional_disfrutados=4)
+        parcial_pv = next(d for d in parcial["calculo"]["detalles"] if d["concepto"] == "PRIMA VACACIONAL")
+        self.assertLess(parcial_pv["bruto"], base_pv["bruto"])
+        self.assertEqual(parcial["calculo"]["antiguedad"]["dias_prima_vacacional_disfrutados"], 4.0)
+
+        completo = self.create(prima_vacacional_disfrutada=True)
+        completo_pv = next(d for d in completo["calculo"]["detalles"] if d["concepto"] == "PRIMA VACACIONAL")
+        self.assertEqual(completo_pv["bruto"], 0.0)
+        self.assertEqual(completo["calculo"]["antiguedad"]["dias_prima_vacacional"], 0.0)
+        self.assertTrue(completo["calculo"]["antiguedad"]["prima_vacacional_disfrutada"])
+
+        detail = self.client.get(f'/api/finiquitos/{completo["finiquito_id"]}', headers=self.headers).json()
+        self.assertTrue(detail["parametros_calculo"]["prima_vacacional_disfrutada"])
+
+        cuadre = self.client.post("/api/cuadrar-monto", json={
+            **self.payload,
+            "prima_vacacional_disfrutada": True,
+            "monto_objetivo": 12000.0,
+            "tipo_objetivo": "NETO",
+        }, headers=self.headers)
+        self.assertEqual(cuadre.status_code, 200, cuadre.text)
+        cuadre_pv = next(d for d in cuadre.json()["calculo"]["detalles"] if d["concepto"] == "PRIMA VACACIONAL")
+        self.assertEqual(cuadre_pv["bruto"], 0.0)
+
+        invalid = self.client.post("/api/calculo", json={**self.payload, "dias_prima_vacacional_disfrutados": -1}, headers=self.headers)
+        self.assertEqual(invalid.status_code, 422)
+
 
 if __name__ == "__main__":
     try:

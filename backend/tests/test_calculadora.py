@@ -189,6 +189,119 @@ def test_cuadre_monto_deseado():
     assert diferencia <= Decimal('0.05'), f"Diferencia muy grande al cuadrar: {diferencia}"
     print("¡PRUEBA DE CUADRE AUTOMÁTICO EXITOSA!")
 
+def test_calculo_aguinaldo_disfrutado():
+    fecha_ingreso = date(2023, 9, 18)
+    fecha_baja = date(2026, 6, 1)
+    ingreso_mensual = Decimal('13628.20')
+
+    base = calcular_finiquito(
+        fecha_ingreso=fecha_ingreso,
+        fecha_baja=fecha_baja,
+        ingreso_bruto_mensual=ingreso_mensual,
+        dias_trabajados_anio=180,
+    )
+    ag_base = next(d for d in base['detalles'] if d['concepto'] == 'AGUINALDO')
+    dias_prop = Decimal(str(base['antiguedad']['dias_aguinaldo_proporcionales_totales']))
+
+    # 1. Descuento parcial de 10 días de aguinaldo
+    parcial = calcular_finiquito(
+        fecha_ingreso=fecha_ingreso,
+        fecha_baja=fecha_baja,
+        ingreso_bruto_mensual=ingreso_mensual,
+        dias_trabajados_anio=180,
+        dias_aguinaldo_disfrutados=Decimal('10.0'),
+    )
+    ag_parcial = next(d for d in parcial['detalles'] if d['concepto'] == 'AGUINALDO')
+    assert ag_parcial['bruto'] < ag_base['bruto']
+    assert parcial['antiguedad']['dias_aguinaldo_disfrutados'] == 10.0
+    assert Decimal(str(parcial['antiguedad']['dias_aguinaldo'])) < dias_prop
+
+    # 2. Descuento mayor al proporcional (tope en 0.0)
+    excedido = calcular_finiquito(
+        fecha_ingreso=fecha_ingreso,
+        fecha_baja=fecha_baja,
+        ingreso_bruto_mensual=ingreso_mensual,
+        dias_trabajados_anio=180,
+        dias_aguinaldo_disfrutados=Decimal('50.0'),
+    )
+    ag_excedido = next(d for d in excedido['detalles'] if d['concepto'] == 'AGUINALDO')
+    assert ag_excedido['bruto'] == 0.0
+    assert excedido['antiguedad']['dias_aguinaldo'] == 0.0
+
+    # 3. Aguinaldo completo marcado como ya disfrutado
+    completo = calcular_finiquito(
+        fecha_ingreso=fecha_ingreso,
+        fecha_baja=fecha_baja,
+        ingreso_bruto_mensual=ingreso_mensual,
+        dias_trabajados_anio=180,
+        aguinaldo_disfrutado=True,
+    )
+    ag_completo = next(d for d in completo['detalles'] if d['concepto'] == 'AGUINALDO')
+    assert ag_completo['bruto'] == 0.0
+    assert ag_completo['exento'] == 0.0
+    assert ag_completo['gravado'] == 0.0
+    assert completo['antiguedad']['dias_aguinaldo'] == 0.0
+    assert completo['antiguedad']['aguinaldo_disfrutado'] is True
+
+def test_calculo_prima_vacacional_disfrutada():
+    fecha_ingreso = date(2023, 9, 18)
+    fecha_baja = date(2026, 6, 1)
+    ingreso_mensual = Decimal('13628.20')
+
+    base = calcular_finiquito(
+        fecha_ingreso=fecha_ingreso,
+        fecha_baja=fecha_baja,
+        ingreso_bruto_mensual=ingreso_mensual,
+        dias_trabajados_anio=180,
+    )
+    vac_base = next(d for d in base['detalles'] if d['concepto'] == 'VACACIONES')
+    pv_base = next(d for d in base['detalles'] if d['concepto'] == 'PRIMA VACACIONAL')
+    dias_vac_base = Decimal(str(base['antiguedad']['dias_vacaciones']))
+
+    # 1. Descuento parcial de 4 días sobre prima vacacional (vacaciones intactas)
+    parcial = calcular_finiquito(
+        fecha_ingreso=fecha_ingreso,
+        fecha_baja=fecha_baja,
+        ingreso_bruto_mensual=ingreso_mensual,
+        dias_trabajados_anio=180,
+        dias_prima_vacacional_disfrutados=Decimal('4.0'),
+    )
+    vac_parcial = next(d for d in parcial['detalles'] if d['concepto'] == 'VACACIONES')
+    pv_parcial = next(d for d in parcial['detalles'] if d['concepto'] == 'PRIMA VACACIONAL')
+    assert vac_parcial['bruto'] == vac_base['bruto']
+    assert pv_parcial['bruto'] < pv_base['bruto']
+    assert parcial['antiguedad']['dias_prima_vacacional_disfrutados'] == 4.0
+    assert Decimal(str(parcial['antiguedad']['dias_prima_vacacional'])) < dias_vac_base
+
+    # 2. Descuento mayor a los días de vacaciones (tope en 0.0)
+    excedido = calcular_finiquito(
+        fecha_ingreso=fecha_ingreso,
+        fecha_baja=fecha_baja,
+        ingreso_bruto_mensual=ingreso_mensual,
+        dias_trabajados_anio=180,
+        dias_prima_vacacional_disfrutados=Decimal('50.0'),
+    )
+    pv_excedido = next(d for d in excedido['detalles'] if d['concepto'] == 'PRIMA VACACIONAL')
+    assert pv_excedido['bruto'] == 0.0
+    assert excedido['antiguedad']['dias_prima_vacacional'] == 0.0
+
+    # 3. Prima vacacional completa marcada como ya disfrutada
+    completo = calcular_finiquito(
+        fecha_ingreso=fecha_ingreso,
+        fecha_baja=fecha_baja,
+        ingreso_bruto_mensual=ingreso_mensual,
+        dias_trabajados_anio=180,
+        prima_vacacional_disfrutada=True,
+    )
+    vac_completo = next(d for d in completo['detalles'] if d['concepto'] == 'VACACIONES')
+    pv_completo = next(d for d in completo['detalles'] if d['concepto'] == 'PRIMA VACACIONAL')
+    assert vac_completo['bruto'] == vac_base['bruto']
+    assert pv_completo['bruto'] == 0.0
+    assert pv_completo['exento'] == 0.0
+    assert pv_completo['gravado'] == 0.0
+    assert completo['antiguedad']['dias_prima_vacacional'] == 0.0
+    assert completo['antiguedad']['prima_vacacional_disfrutada'] is True
+
 if __name__ == '__main__':
     test_calculo_eventual_base()
     test_calculo_sindicalizado_sin_derecho()
@@ -198,4 +311,6 @@ if __name__ == '__main__':
     test_calculo_vacaciones_periodo_anterior()
     test_calculo_eventual_meses_exactos()
     test_cuadre_monto_deseado()
+    test_calculo_aguinaldo_disfrutado()
+    test_calculo_prima_vacacional_disfrutada()
     print("\n¡TODAS LAS PRUEBAS CON 2 DECIMALES Y CUADRE PASARON EXITOSAMENTE!")

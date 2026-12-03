@@ -325,6 +325,10 @@ def calcular_finiquito(
     dias_trabajados_anio: Optional[int] = None,
     dias_vacaciones_disfrutados: Decimal = Decimal("0.00"),
     dias_vacaciones_periodo_anterior: Decimal = Decimal("0.00"),
+    dias_aguinaldo_disfrutados: Decimal = Decimal("0.00"),
+    aguinaldo_disfrutado: bool = False,
+    dias_prima_vacacional_disfrutados: Decimal = Decimal("0.00"),
+    prima_vacacional_disfrutada: bool = False,
     viaticos_no_comprobados: Decimal = Decimal("0.00"),
     quincenas_no_devengadas: Decimal = Decimal("0.00"),
     pension_alimenticia: Decimal = Decimal("0.00"),
@@ -339,8 +343,9 @@ def calcular_finiquito(
         raise ValueError("La fecha de baja no puede ser anterior al ingreso")
     if not ingreso_bruto_mensual.is_finite() or ingreso_bruto_mensual <= 0:
         raise ValueError("El ingreso mensual debe ser positivo y finito")
-    for valor in (dias_vacaciones_disfrutados, dias_vacaciones_periodo_anterior, dias_indemnizacion,
-                  viaticos_no_comprobados, quincenas_no_devengadas, pension_alimenticia, otros_descuentos):
+    for valor in (dias_vacaciones_disfrutados, dias_vacaciones_periodo_anterior, dias_aguinaldo_disfrutados,
+                  dias_prima_vacacional_disfrutados, dias_indemnizacion, viaticos_no_comprobados,
+                  quincenas_no_devengadas, pension_alimenticia, otros_descuentos):
         if not Decimal(str(valor)).is_finite() or Decimal(str(valor)) < 0:
             raise ValueError("Los importes y días no pueden ser negativos ni infinitos")
     if dias_trabajados_anio is not None and not 0 <= dias_trabajados_anio <= 366:
@@ -394,10 +399,37 @@ def calcular_finiquito(
 
     # 4. Proporcionales (Percepciones)
     # Aguinaldo
-    aguinaldo_bruto = (
-        ((sueldo_diario * Decimal("40")) / Decimal("365"))
-        * Decimal(str(dias_trabajados_anio))
-    ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    dias_aguinaldo_prop_exact = (
+        Decimal("40") * Decimal(str(dias_trabajados_anio))
+    ) / Decimal("365")
+    dias_aguinaldo_prop = dias_aguinaldo_prop_exact.quantize(
+        Decimal("0.0001"), rounding=ROUND_HALF_UP
+    )
+    dias_aguinaldo_disf_dec = Decimal(str(dias_aguinaldo_disfrutados or 0))
+    if aguinaldo_disfrutado:
+        dias_aguinaldo_disfrutados_efectivos = dias_aguinaldo_prop
+        dias_aguinaldo_netos = Decimal("0.0000")
+        aguinaldo_bruto = Decimal("0.00")
+    elif dias_aguinaldo_disf_dec > Decimal("0.00"):
+        dias_aguinaldo_netos_exact = max(
+            Decimal("0.00"), dias_aguinaldo_prop_exact - dias_aguinaldo_disf_dec
+        )
+        dias_aguinaldo_disfrutados_efectivos = dias_aguinaldo_disf_dec.quantize(
+            Decimal("0.0001"), rounding=ROUND_HALF_UP
+        )
+        dias_aguinaldo_netos = dias_aguinaldo_netos_exact.quantize(
+            Decimal("0.0001"), rounding=ROUND_HALF_UP
+        )
+        aguinaldo_bruto = (sueldo_diario * dias_aguinaldo_netos_exact).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
+    else:
+        dias_aguinaldo_disfrutados_efectivos = Decimal("0.0000")
+        dias_aguinaldo_netos = dias_aguinaldo_prop
+        aguinaldo_bruto = (
+            ((sueldo_diario * Decimal("40")) / Decimal("365"))
+            * Decimal(str(dias_trabajados_anio))
+        ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     tope_exento_aguinaldo = (Decimal("30") * uma_diaria).quantize(
         Decimal("0.01"), rounding=ROUND_HALF_UP
     )
@@ -416,9 +448,27 @@ def calcular_finiquito(
     vacaciones_gravado = vacaciones_bruto
 
     # Prima Vacacional
-    prima_vac_bruto = (vacaciones_bruto * Decimal("0.25")).quantize(
-        Decimal("0.01"), rounding=ROUND_HALF_UP
-    )
+    dias_prima_vac_disf_dec = Decimal(str(dias_prima_vacacional_disfrutados or 0))
+    if prima_vacacional_disfrutada:
+        dias_prima_vac_disfrutados_efectivos = dias_vacaciones
+        dias_prima_vac_netos = Decimal("0.0000")
+        prima_vac_bruto = Decimal("0.00")
+    elif dias_prima_vac_disf_dec > Decimal("0.00"):
+        dias_prima_vac_netos = max(
+            Decimal("0.00"), dias_vacaciones - dias_prima_vac_disf_dec
+        ).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+        dias_prima_vac_disfrutados_efectivos = dias_prima_vac_disf_dec.quantize(
+            Decimal("0.0001"), rounding=ROUND_HALF_UP
+        )
+        prima_vac_bruto = (
+            sueldo_diario * dias_prima_vac_netos * Decimal("0.25")
+        ).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    else:
+        dias_prima_vac_disfrutados_efectivos = Decimal("0.0000")
+        dias_prima_vac_netos = dias_vacaciones
+        prima_vac_bruto = (vacaciones_bruto * Decimal("0.25")).quantize(
+            Decimal("0.01"), rounding=ROUND_HALF_UP
+        )
     tope_exento_prima_vac = (Decimal("15") * uma_diaria).quantize(
         Decimal("0.01"), rounding=ROUND_HALF_UP
     )
@@ -668,6 +718,13 @@ def calcular_finiquito(
             "dias_vacaciones_base": dias_vac_base,
             "fecha_ultimo_aniversario": str(fecha_ult_aniv),
             "dias_trabajados_anio": dias_trabajados_anio,
+            "dias_aguinaldo_proporcionales_totales": round(float(dias_aguinaldo_prop), 4),
+            "dias_aguinaldo_disfrutados": round(float(dias_aguinaldo_disfrutados_efectivos), 4),
+            "dias_aguinaldo": round(float(dias_aguinaldo_netos), 4),
+            "aguinaldo_disfrutado": bool(aguinaldo_disfrutado),
+            "dias_prima_vacacional_disfrutados": round(float(dias_prima_vac_disfrutados_efectivos), 4),
+            "dias_prima_vacacional": round(float(dias_prima_vac_netos), 4),
+            "prima_vacacional_disfrutada": bool(prima_vacacional_disfrutada),
         },
         "sueldos": {
             "ingreso_bruto_mensual": round(float(ingreso_bruto_mensual), 2),
@@ -755,6 +812,10 @@ def cuadrar_monto_deseado(
     incluye_20_dias_anio: bool = False,
     incluye_prima_antiguedad: bool = False,
     dias_trabajados_anio: Optional[int] = None,
+    dias_aguinaldo_disfrutados: Decimal = Decimal("0.00"),
+    aguinaldo_disfrutado: bool = False,
+    dias_prima_vacacional_disfrutados: Decimal = Decimal("0.00"),
+    prima_vacacional_disfrutada: bool = False,
     viaticos_no_comprobados: Decimal = Decimal("0.00"),
     quincenas_no_devengadas: Decimal = Decimal("0.00"),
     pension_alimenticia: Decimal = Decimal("0.00"),
@@ -803,6 +864,10 @@ def cuadrar_monto_deseado(
             dias_trabajados_anio=dias_trabajados_anio,
             dias_vacaciones_disfrutados=disf,
             dias_vacaciones_periodo_anterior=ant,
+            dias_aguinaldo_disfrutados=dias_aguinaldo_disfrutados,
+            aguinaldo_disfrutado=aguinaldo_disfrutado,
+            dias_prima_vacacional_disfrutados=dias_prima_vacacional_disfrutados,
+            prima_vacacional_disfrutada=prima_vacacional_disfrutada,
             viaticos_no_comprobados=viaticos_no_comprobados,
             quincenas_no_devengadas=quincenas_no_devengadas,
             pension_alimenticia=pension_alimenticia,
@@ -862,6 +927,10 @@ def cuadrar_monto_deseado(
         dias_trabajados_anio=dias_trabajados_anio,
         dias_vacaciones_disfrutados=dias_disf_final,
         dias_vacaciones_periodo_anterior=dias_ant_final,
+        dias_aguinaldo_disfrutados=dias_aguinaldo_disfrutados,
+        aguinaldo_disfrutado=aguinaldo_disfrutado,
+        dias_prima_vacacional_disfrutados=dias_prima_vacacional_disfrutados,
+        prima_vacacional_disfrutada=prima_vacacional_disfrutada,
         viaticos_no_comprobados=viaticos_no_comprobados,
         quincenas_no_devengadas=quincenas_no_devengadas,
         pension_alimenticia=pension_alimenticia,

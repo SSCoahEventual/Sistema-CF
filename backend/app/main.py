@@ -359,10 +359,12 @@ def calcular_solicitud(req, db):
     if cfg is None:
         raise HTTPException(400, "No hay configuración fiscal para el año de baja")
     campos = ["fecha_ingreso", "fecha_baja", "tipo_trabajador", "dias_trabajados_anio",
-              "aplica_indemnizacion", "dias_indemnizacion", "incluye_20_dias_anio", "incluye_prima_antiguedad"]
+              "aguinaldo_disfrutado", "prima_vacacional_disfrutada", "aplica_indemnizacion",
+              "dias_indemnizacion", "incluye_20_dias_anio", "incluye_prima_antiguedad"]
     kwargs = {k: getattr(req, k) for k in campos}
     for k in ["ingreso_bruto_mensual", "dias_vacaciones_disfrutados", "dias_vacaciones_periodo_anterior",
-              "viaticos_no_comprobados", "quincenas_no_devengadas", "pension_alimenticia", "otros_descuentos"]:
+              "dias_aguinaldo_disfrutados", "dias_prima_vacacional_disfrutados", "viaticos_no_comprobados",
+              "quincenas_no_devengadas", "pension_alimenticia", "otros_descuentos"]:
         kwargs[k] = Decimal(str(getattr(req, k)))
     try:
         return calcular_finiquito(**kwargs, uma_diaria=cfg.uma_diaria, smg_diario=cfg.smg_diario,
@@ -476,6 +478,10 @@ def api_cuadrar_monto(
             ingreso_bruto_mensual=Decimal(str(req.ingreso_bruto_mensual)),
             tipo_trabajador=req.tipo_trabajador or "EVENTUAL",
             dias_trabajados_anio=req.dias_trabajados_anio,
+            dias_aguinaldo_disfrutados=Decimal(str(req.dias_aguinaldo_disfrutados)),
+            aguinaldo_disfrutado=req.aguinaldo_disfrutado,
+            dias_prima_vacacional_disfrutados=Decimal(str(req.dias_prima_vacacional_disfrutados)),
+            prima_vacacional_disfrutada=req.prima_vacacional_disfrutada,
             aplica_indemnizacion=req.aplica_indemnizacion,
             dias_indemnizacion=req.dias_indemnizacion,
             incluye_20_dias_anio=req.incluye_20_dias_anio,
@@ -605,6 +611,10 @@ def obtener_finiquito_detalle(
             "fecha_baja": str(f.fecha_baja),
             "ingreso_bruto_mensual": float(f.ingreso_bruto_mensual or 0.0),
             "dias_trabajados_anio": dias_trabajados_anio_calc,
+            "dias_aguinaldo_disfrutados": 0.0,
+            "aguinaldo_disfrutado": False,
+            "dias_prima_vacacional_disfrutados": 0.0,
+            "prima_vacacional_disfrutada": False,
             "aplica_indemnizacion": bool(f.aplica_indemnizacion),
             "dias_indemnizacion": f.dias_indemnizacion if f.dias_indemnizacion is not None else 30,
             "incluye_20_dias_anio": incluye_20dias,
