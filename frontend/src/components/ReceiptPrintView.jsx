@@ -259,6 +259,35 @@ export default function ReceiptPrintView({
 
   const antiguedadExactaTexto = getAntiguedadExactaTexto();
   const diasVacacionesNetos = formatDiasProporcionales(antiguedad?.dias_vacaciones);
+  const diasAguinaldoNetos = formatDiasProporcionales(antiguedad?.dias_aguinaldo);
+  const diasAguinaldoDisfrutados = formatDiasProporcionales(
+    antiguedad?.dias_aguinaldo_disfrutados,
+  );
+  const diasPrimaVacNetos = formatDiasProporcionales(
+    antiguedad?.dias_prima_vacacional,
+  );
+  const diasPrimaVacDisfrutados = formatDiasProporcionales(
+    antiguedad?.dias_prima_vacacional_disfrutados,
+  );
+  const getConceptoLabel = (concepto) => {
+    if (concepto === "AGUINALDO") {
+      if (antiguedad?.aguinaldo_disfrutado) {
+        return "AGUINALDO (YA DISFRUTADO)";
+      }
+      if (diasAguinaldoDisfrutados > 0) {
+        return `AGUINALDO (DESC. ${diasAguinaldoDisfrutados} DÍAS)`;
+      }
+    }
+    if (concepto === "PRIMA VACACIONAL") {
+      if (antiguedad?.prima_vacacional_disfrutada) {
+        return "PRIMA VACACIONAL (YA DISFRUTADA)";
+      }
+      if (diasPrimaVacDisfrutados > 0) {
+        return `PRIMA VACACIONAL (DESC. ${diasPrimaVacDisfrutados} DÍAS)`;
+      }
+    }
+    return concepto;
+  };
   const puestoClaveParts = [formData?.puesto, formData?.clave_plaza]
     .map((v) => (typeof v === "string" ? v.trim() : ""))
     .filter((v) => v && v !== "N/A");
@@ -566,7 +595,7 @@ export default function ReceiptPrintView({
                 <tbody>
                   {percepcionesProp.map((p, idx) => (
                     <tr key={idx}>
-                      <td className="bold-txt">{p.concepto}</td>
+                      <td className="bold-txt">{getConceptoLabel(p.concepto)}</td>
                       <td style={{ textAlign: "center", fontSize: "8.5px" }}>
                         DEL {getPeriodoInicio(p.concepto)} AL {fechaBajaFmt}
                       </td>
@@ -831,6 +860,19 @@ export default function ReceiptPrintView({
                   <span className="d-lbl">DÍAS AÑO BAJA</span>
                   <span className="d-val">
                     {antiguedad.dias_trabajados_anio} DÍAS
+                    {(antiguedad?.aguinaldo_disfrutado ||
+                      diasAguinaldoDisfrutados > 0) && (
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "7.5px",
+                          color: "#b91c1c",
+                          fontWeight: 700,
+                        }}
+                      >
+                        Aguinaldo neto: {diasAguinaldoNetos} d
+                      </span>
+                    )}
                   </span>
                 </div>
                 <div className="d-meta-item" style={{ flex: 1.45 }}>
@@ -839,6 +881,19 @@ export default function ReceiptPrintView({
                     {diasVacacionesNetos !== null
                       ? `${diasVacacionesNetos} ${diasVacacionesNetos === 1 ? "DÍA PROPORCIONAL" : "DÍAS PROPORCIONALES"}`
                       : "-"}
+                    {(antiguedad?.prima_vacacional_disfrutada ||
+                      diasPrimaVacDisfrutados > 0) && (
+                      <span
+                        style={{
+                          display: "block",
+                          fontSize: "7.5px",
+                          color: "#b91c1c",
+                          fontWeight: 700,
+                        }}
+                      >
+                        Prima vac. neta: {diasPrimaVacNetos} d
+                      </span>
+                    )}
                   </span>
                 </div>
               </div>
@@ -906,7 +961,7 @@ export default function ReceiptPrintView({
                     const isrConcepto = p.isr_retenido || 0;
                     return (
                       <tr key={idx}>
-                        <td className="c-bold">{p.concepto}</td>
+                        <td className="c-bold">{getConceptoLabel(p.concepto)}</td>
                         <td className="num-col">${fmt(p.bruto)}</td>
                         <td className="num-col">${fmt(p.exento)}</td>
                         <td className="num-col">${fmt(p.gravado)}</td>

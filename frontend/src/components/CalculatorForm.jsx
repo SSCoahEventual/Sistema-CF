@@ -30,6 +30,10 @@ const initialFormState = {
   dias_trabajados_anio: "",
   dias_vacaciones_disfrutados: "",
   dias_vacaciones_periodo_anterior: "",
+  dias_aguinaldo_disfrutados: "",
+  aguinaldo_disfrutado: false,
+  dias_prima_vacacional_disfrutados: "",
+  prima_vacacional_disfrutada: false,
   aplica_indemnizacion: false,
   dias_indemnizacion: 30,
   incluye_20_dias_anio: false,
@@ -126,6 +130,18 @@ export default function CalculatorForm({
             p.dias_vacaciones_periodo_anterior !== undefined
               ? p.dias_vacaciones_periodo_anterior
               : "",
+          dias_aguinaldo_disfrutados:
+            p.dias_aguinaldo_disfrutados !== undefined &&
+            p.dias_aguinaldo_disfrutados !== 0
+              ? p.dias_aguinaldo_disfrutados
+              : "",
+          aguinaldo_disfrutado: Boolean(p.aguinaldo_disfrutado),
+          dias_prima_vacacional_disfrutados:
+            p.dias_prima_vacacional_disfrutados !== undefined &&
+            p.dias_prima_vacacional_disfrutados !== 0
+              ? p.dias_prima_vacacional_disfrutados
+              : "",
+          prima_vacacional_disfrutada: Boolean(p.prima_vacacional_disfrutada),
           aplica_indemnizacion:
             p.aplica_indemnizacion !== undefined
               ? p.aplica_indemnizacion
@@ -247,6 +263,16 @@ export default function CalculatorForm({
           parseFloat(formData.dias_vacaciones_disfrutados) || 0,
         dias_vacaciones_periodo_anterior:
           parseFloat(formData.dias_vacaciones_periodo_anterior) || 0,
+        dias_aguinaldo_disfrutados: formData.aguinaldo_disfrutado
+          ? 0
+          : parseFloat(formData.dias_aguinaldo_disfrutados) || 0,
+        aguinaldo_disfrutado: Boolean(formData.aguinaldo_disfrutado),
+        dias_prima_vacacional_disfrutados: formData.prima_vacacional_disfrutada
+          ? 0
+          : parseFloat(formData.dias_prima_vacacional_disfrutados) || 0,
+        prima_vacacional_disfrutada: Boolean(
+          formData.prima_vacacional_disfrutada,
+        ),
         viaticos_no_comprobados:
           parseFloat(formData.viaticos_no_comprobados) || 0,
         quincenas_no_devengadas:
@@ -302,6 +328,16 @@ export default function CalculatorForm({
         parseFloat(formData.dias_vacaciones_disfrutados) || 0,
       dias_vacaciones_periodo_anterior:
         parseFloat(formData.dias_vacaciones_periodo_anterior) || 0,
+      dias_aguinaldo_disfrutados: formData.aguinaldo_disfrutado
+        ? 0
+        : parseFloat(formData.dias_aguinaldo_disfrutados) || 0,
+      aguinaldo_disfrutado: Boolean(formData.aguinaldo_disfrutado),
+      dias_prima_vacacional_disfrutados: formData.prima_vacacional_disfrutada
+        ? 0
+        : parseFloat(formData.dias_prima_vacacional_disfrutados) || 0,
+      prima_vacacional_disfrutada: Boolean(
+        formData.prima_vacacional_disfrutada,
+      ),
       viaticos_no_comprobados:
         parseFloat(formData.viaticos_no_comprobados) || 0,
       quincenas_no_devengadas:
@@ -374,6 +410,16 @@ export default function CalculatorForm({
         dias_trabajados_anio: formData.dias_trabajados_anio
           ? parseInt(formData.dias_trabajados_anio)
           : null,
+        dias_aguinaldo_disfrutados: formData.aguinaldo_disfrutado
+          ? 0
+          : parseFloat(formData.dias_aguinaldo_disfrutados) || 0,
+        aguinaldo_disfrutado: Boolean(formData.aguinaldo_disfrutado),
+        dias_prima_vacacional_disfrutados: formData.prima_vacacional_disfrutada
+          ? 0
+          : parseFloat(formData.dias_prima_vacacional_disfrutados) || 0,
+        prima_vacacional_disfrutada: Boolean(
+          formData.prima_vacacional_disfrutada,
+        ),
         aplica_indemnizacion: formData.aplica_indemnizacion,
         dias_indemnizacion:
           formData.dias_indemnizacion !== "" &&
@@ -444,6 +490,10 @@ export default function CalculatorForm({
     formData.dias_trabajados_anio,
     formData.dias_vacaciones_disfrutados,
     formData.dias_vacaciones_periodo_anterior,
+    formData.dias_aguinaldo_disfrutados,
+    formData.aguinaldo_disfrutado,
+    formData.dias_prima_vacacional_disfrutados,
+    formData.prima_vacacional_disfrutada,
     formData.aplica_indemnizacion,
     formData.dias_indemnizacion,
     formData.incluye_20_dias_anio,
@@ -949,6 +999,302 @@ export default function CalculatorForm({
                 </div>
               </section>
             </div>
+
+            <section className="calculator-section calculator-section-full">
+              <div className="calculator-section-heading">
+                <DollarSign size={15} aria-hidden="true" />
+                <h3>Aguinaldo y prima vacacional disfrutados</h3>
+              </div>
+              <div className="calculator-section-fields employment-fields">
+            <div className="form-group">
+              <label
+                style={{ display: "flex", alignItems: "center", gap: "6px" }}
+              >
+                Días de Aguinaldo Disfrutados
+                <span
+                  style={{
+                    fontSize: "0.7rem",
+                    background: "rgba(239,68,68,0.15)",
+                    color: "#f87171",
+                    padding: "1px 7px",
+                    borderRadius: "20px",
+                    fontWeight: "700",
+                  }}
+                >
+                  RESTA
+                </span>
+              </label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                name="dias_aguinaldo_disfrutados"
+                placeholder="0"
+                disabled={formData.aguinaldo_disfrutado}
+                value={
+                  formData.aguinaldo_disfrutado
+                    ? ""
+                    : formData.dias_aguinaldo_disfrutados
+                }
+                onChange={handleInputChange}
+              />
+              <span
+                style={{
+                  fontSize: "0.75rem",
+                  color: "var(--text-muted)",
+                  marginTop: "2px",
+                }}
+              >
+                Días de aguinaldo ya pagados a descontar (base 40 días/año)
+              </span>
+            </div>
+
+            <div className="form-group">
+              <label>Aguinaldo Completo</label>
+              <div
+                className="switch-container"
+                style={{ padding: "0.65rem 0.85rem", marginTop: 0 }}
+              >
+                <div>
+                  <div className="switch-label" style={{ fontSize: "0.85rem" }}>
+                    Aguinaldo completo ya disfrutado / pagado
+                  </div>
+                  <div className="switch-sub" style={{ fontSize: "0.72rem" }}>
+                    Descuenta el 100% del aguinaldo proporcional ($0.00)
+                  </div>
+                </div>
+                <div
+                  className={`toggle-switch ${formData.aguinaldo_disfrutado ? "checked" : ""}`}
+                  onClick={() =>
+                    setFormData((p) => ({
+                      ...p,
+                      aguinaldo_disfrutado: !p.aguinaldo_disfrutado,
+                    }))
+                  }
+                >
+                  <div className="toggle-knob" />
+                </div>
+              </div>
+
+              {calculoRes?.calculo?.antiguedad?.dias_aguinaldo !== undefined && (
+                <div
+                  style={{
+                    marginTop: "0.5rem",
+                    padding: "0.45rem 0.65rem",
+                    background: "rgba(16, 185, 129, 0.12)",
+                    border: "1px solid rgba(16, 185, 129, 0.3)",
+                    borderRadius: "8px",
+                    fontSize: "0.75rem",
+                    color: "var(--accent-emerald)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "2px",
+                  }}
+                >
+                  <div
+                    style={{ display: "flex", justifyContent: "space-between" }}
+                  >
+                    <span>Aguinaldo Proporcional:</span>
+                    <strong>
+                      {calculoRes.calculo.antiguedad
+                        .dias_aguinaldo_proporcionales_totales}{" "}
+                      días
+                    </strong>
+                  </div>
+                  {formData.aguinaldo_disfrutado ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        color: "#f87171",
+                      }}
+                    >
+                      <span>Aguinaldo Completo Disfrutado (-):</span>
+                      <strong>100%</strong>
+                    </div>
+                  ) : (
+                    Boolean(parseFloat(formData.dias_aguinaldo_disfrutados)) && (
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          color: "#f87171",
+                        }}
+                      >
+                        <span>Días Disfrutados (-):</span>
+                        <strong>
+                          {formData.dias_aguinaldo_disfrutados} días
+                        </strong>
+                      </div>
+                    )
+                  )}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      borderTop: "1px solid rgba(16,185,129,0.3)",
+                      paddingTop: "2px",
+                      marginTop: "2px",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    <span>Días Netos de Aguinaldo:</span>
+                    <strong
+                      style={{ fontSize: "0.88rem", fontFamily: "monospace" }}
+                    >
+                      {calculoRes.calculo.antiguedad.dias_aguinaldo} días
+                    </strong>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="form-group">
+              <label
+                style={{ display: "flex", alignItems: "center", gap: "6px" }}
+              >
+                Días de Prima Vacacional Disfrutados
+                <span
+                  style={{
+                    fontSize: "0.7rem",
+                    background: "rgba(239,68,68,0.15)",
+                    color: "#f87171",
+                    padding: "1px 7px",
+                    borderRadius: "20px",
+                    fontWeight: "700",
+                  }}
+                >
+                  RESTA
+                </span>
+              </label>
+              <input
+                type="number"
+                step="any"
+                min="0"
+                name="dias_prima_vacacional_disfrutados"
+                placeholder="0"
+                disabled={formData.prima_vacacional_disfrutada}
+                value={
+                  formData.prima_vacacional_disfrutada
+                    ? ""
+                    : formData.dias_prima_vacacional_disfrutados
+                }
+                onChange={handleInputChange}
+              />
+              <span
+                style={{
+                  fontSize: "0.75rem",
+                  color: "var(--text-muted)",
+                  marginTop: "2px",
+                }}
+              >
+                Días de prima vacacional ya pagados a descontar (25% sobre días netos de vacaciones)
+              </span>
+            </div>
+
+            <div className="form-group">
+              <label>Prima Vacacional Completa</label>
+              <div
+                className="switch-container"
+                style={{ padding: "0.65rem 0.85rem", marginTop: 0 }}
+              >
+                <div>
+                  <div className="switch-label" style={{ fontSize: "0.85rem" }}>
+                    Prima vacacional completa ya disfrutada / pagada
+                  </div>
+                  <div className="switch-sub" style={{ fontSize: "0.72rem" }}>
+                    Descuenta el 100% de la prima vacacional ($0.00)
+                  </div>
+                </div>
+                <div
+                  className={`toggle-switch ${formData.prima_vacacional_disfrutada ? "checked" : ""}`}
+                  onClick={() =>
+                    setFormData((p) => ({
+                      ...p,
+                      prima_vacacional_disfrutada:
+                        !p.prima_vacacional_disfrutada,
+                    }))
+                  }
+                >
+                  <div className="toggle-knob" />
+                </div>
+              </div>
+
+              {calculoRes?.calculo?.antiguedad?.dias_prima_vacacional !==
+                undefined && (
+                <div
+                  style={{
+                    marginTop: "0.5rem",
+                    padding: "0.45rem 0.65rem",
+                    background: "rgba(16, 185, 129, 0.12)",
+                    border: "1px solid rgba(16, 185, 129, 0.3)",
+                    borderRadius: "8px",
+                    fontSize: "0.75rem",
+                    color: "var(--accent-emerald)",
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "2px",
+                  }}
+                >
+                  <div
+                    style={{ display: "flex", justifyContent: "space-between" }}
+                  >
+                    <span>Base (Vacaciones Netas):</span>
+                    <strong>
+                      {calculoRes.calculo.antiguedad.dias_vacaciones} días
+                    </strong>
+                  </div>
+                  {formData.prima_vacacional_disfrutada ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        color: "#f87171",
+                      }}
+                    >
+                      <span>Prima Vacacional Disfrutada (-):</span>
+                      <strong>100%</strong>
+                    </div>
+                  ) : (
+                    Boolean(
+                      parseFloat(formData.dias_prima_vacacional_disfrutados),
+                    ) && (
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          color: "#f87171",
+                        }}
+                      >
+                        <span>Días Disfrutados (-):</span>
+                        <strong>
+                          {formData.dias_prima_vacacional_disfrutados} días
+                        </strong>
+                      </div>
+                    )
+                  )}
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      borderTop: "1px solid rgba(16,185,129,0.3)",
+                      paddingTop: "2px",
+                      marginTop: "2px",
+                      fontWeight: "bold",
+                    }}
+                  >
+                    <span>Días Netos p/ Prima (25%):</span>
+                    <strong
+                      style={{ fontSize: "0.88rem", fontFamily: "monospace" }}
+                    >
+                      {calculoRes.calculo.antiguedad.dias_prima_vacacional} días
+                    </strong>
+                  </div>
+                </div>
+              )}
+            </div>
+              </div>
+            </section>
 
             {/* Widget de Cuadre Automático a Monto Deseado */}
             <div
