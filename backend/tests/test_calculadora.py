@@ -2,6 +2,7 @@ import sys
 import os
 from datetime import date
 from decimal import Decimal
+import pytest
 
 # Add parent directory to sys.path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
@@ -119,7 +120,140 @@ def test_calculo_vacaciones_disfrutadas_e_indemnizacion():
     
     print("\n¡PRUEBA DE VACACIONES DISFRUTADAS E INDEMNIZACIÓN (45.5 DÍAS CON DECIMALES) EXITOSA!")
 
-from app.services.calculadora import calcular_finiquito, cuadrar_monto_deseado
+from app.services.calculadora import (
+    calcular_finiquito,
+    calcular_vacaciones_proporcionales,
+    cuadrar_monto_deseado,
+)
+
+
+def test_eventual_menor_de_un_anio_sin_vacaciones():
+    res = calcular_finiquito(
+        fecha_ingreso=date(2025, 1, 1),
+        fecha_baja=date(2025, 7, 1),
+        ingreso_bruto_mensual=Decimal("10000.00"),
+    )
+
+    assert res["antiguedad"]["dias_vacaciones_proporcionales_totales"] == 0.0
+    assert res["antiguedad"]["dias_vacaciones_base"] == 0
+    assert res["antiguedad"]["dias_vacaciones"] == 0.0
+    assert next(d for d in res["detalles"] if d["concepto"] == "VACACIONES")["bruto"] == 0.0
+    assert next(d for d in res["detalles"] if d["concepto"] == "PRIMA VACACIONAL")["bruto"] == 0.0
+
+
+def test_eventual_un_dia_antes_del_aniversario_sin_vacaciones():
+    res = calcular_finiquito(
+        fecha_ingreso=date(2025, 6, 1),
+        fecha_baja=date(2026, 5, 31),
+        ingreso_bruto_mensual=Decimal("10000.00"),
+    )
+
+    assert res["antiguedad"]["dias_vacaciones"] == 0.0
+
+
+def test_eventual_exactamente_un_anio_conserva_calculo_actual():
+    res = calcular_finiquito(
+        fecha_ingreso=date(2025, 6, 1),
+        fecha_baja=date(2026, 6, 1),
+        ingreso_bruto_mensual=Decimal("10000.00"),
+    )
+
+    assert res["antiguedad"]["dias_vacaciones_base"] == 14
+    assert res["antiguedad"]["dias_vacaciones_proporcionales_totales"] == 0.0
+    assert res["antiguedad"]["dias_vacaciones"] == 0.0
+
+
+def test_eventual_mas_de_un_anio_conserva_calculo_actual():
+    res = calcular_finiquito(
+        fecha_ingreso=date(2025, 1, 1),
+        fecha_baja=date(2026, 3, 1),
+        ingreso_bruto_mensual=Decimal("10000.00"),
+    )
+
+    assert res["antiguedad"]["dias_vacaciones_proporcionales_totales"] == 2.33
+    assert res["antiguedad"]["dias_vacaciones"] == 2.33
+
+
+def test_eventual_ingreso_29_febrero_considera_aniversario_no_bisiesto():
+    dia_anterior = calcular_finiquito(
+        fecha_ingreso=date(2024, 2, 29),
+        fecha_baja=date(2025, 2, 28),
+        ingreso_bruto_mensual=Decimal("10000.00"),
+    )
+    aniversario = calcular_finiquito(
+        fecha_ingreso=date(2024, 2, 29),
+        fecha_baja=date(2025, 3, 1),
+        ingreso_bruto_mensual=Decimal("10000.00"),
+        dias_vacaciones_periodo_anterior=Decimal("2.00"),
+    )
+
+    assert dia_anterior["antiguedad"]["dias_vacaciones"] == 0.0
+    assert aniversario["antiguedad"]["dias_vacaciones"] == 2.04
+    assert aniversario["antiguedad"]["dias_vacaciones_base"] == 14
+    assert next(
+        d for d in aniversario["detalles"] if d["concepto"] == "VACACIONES"
+    )["bruto"] > 0.0
+
+
+def test_eventual_menor_de_un_anio_no_aplica_dias_vacacionales_capturados():
+    res = calcular_finiquito(
+        fecha_ingreso=date(2025, 1, 1),
+        fecha_baja=date(2025, 11, 30),
+        ingreso_bruto_mensual=Decimal("10000.00"),
+        dias_vacaciones_disfrutados=Decimal("2.00"),
+        dias_vacaciones_periodo_anterior=Decimal("10.00"),
+        dias_prima_vacacional_disfrutados=Decimal("4.00"),
+    )
+
+    assert res["antiguedad"]["dias_vacaciones_proporcionales_totales"] == 0.0
+    assert res["antiguedad"]["dias_vacaciones_periodo_anterior"] == 10.0
+    assert res["antiguedad"]["dias_vacaciones_disfrutados"] == 2.0
+    assert res["antiguedad"]["dias_vacaciones"] == 0.0
+    assert res["antiguedad"]["dias_prima_vacacional_disfrutados"] == 4.0
+    assert next(d for d in res["detalles"] if d["concepto"] == "VACACIONES")["bruto"] == 0.0
+    assert next(d for d in res["detalles"] if d["concepto"] == "PRIMA VACACIONAL")["bruto"] == 0.0
+
+
+def test_calculo_inverso_no_puede_evitar_restriccion_eventual():
+    datos = {
+        "fecha_ingreso": date(2025, 1, 1),
+        "fecha_baja": date(2025, 11, 30),
+        "ingreso_bruto_mensual": Decimal("10000.00"),
+    }
+    base = calcular_finiquito(**datos)
+    mismo_monto = cuadrar_monto_deseado(
+        monto_objetivo=Decimal(str(base["totales"]["neto_pagar"])),
+        **datos,
+    )
+    assert mismo_monto["dias_vacaciones_netos"] == 0.0
+
+    with pytest.raises(ValueError, match="no ha cumplido un año"):
+        cuadrar_monto_deseado(
+            monto_objetivo=Decimal(str(base["totales"]["neto_pagar"] + 1000)),
+            **datos,
+        )
+
+
+def test_otras_categorias_conservan_calculo_de_vacaciones():
+    fecha_ingreso = date(2025, 1, 1)
+    fecha_baja = date(2025, 11, 30)
+
+    for tipo in ("SINDICALIZADO", "CONFIANZA", "HOMOLOGADO", "BASE"):
+        esperado = calcular_vacaciones_proporcionales(
+            fecha_ingreso=fecha_ingreso,
+            fecha_baja=fecha_baja,
+            tipo_trabajador=tipo,
+        )[0]
+        res = calcular_finiquito(
+            fecha_ingreso=fecha_ingreso,
+            fecha_baja=fecha_baja,
+            ingreso_bruto_mensual=Decimal("10000.00"),
+            tipo_trabajador=tipo,
+        )
+
+        assert res["antiguedad"]["dias_vacaciones_proporcionales_totales"] == float(
+            esperado
+        )
 
 def test_calculo_vacaciones_periodo_anterior():
     fecha_ingreso = date(2023, 9, 18)
@@ -145,23 +279,22 @@ def test_calculo_vacaciones_periodo_anterior():
     print("\n¡PRUEBA DE VACACIONES DEL PERIODO ANTERIOR (SUMA Y RESTA) EXITOSA!")
 
 def test_calculo_eventual_meses_exactos():
-    # Sin redondeo >= 0.45: 6 meses y 15 días = 6.5 meses exactos -> 6.50 días (no 7.00)
+    # Antes del aniversario, no aplican días proporcionales para EVENTUAL.
     res_alto = calcular_finiquito(
         fecha_ingreso=date(2025, 1, 1),
         fecha_baja=date(2025, 7, 16),
         ingreso_bruto_mensual=Decimal('10000.00'),
         tipo_trabajador="EVENTUAL",
     )
-    assert res_alto['antiguedad']['dias_vacaciones_proporcionales_totales'] == 6.50
+    assert res_alto['antiguedad']['dias_vacaciones_proporcionales_totales'] == 0.0
 
-    # 6 meses y 9 días = 6.3 meses exactos -> 6.30 días (no 6.00)
     res_bajo = calcular_finiquito(
         fecha_ingreso=date(2025, 1, 1),
         fecha_baja=date(2025, 7, 10),
         ingreso_bruto_mensual=Decimal('10000.00'),
         tipo_trabajador="EVENTUAL",
     )
-    assert res_bajo['antiguedad']['dias_vacaciones_proporcionales_totales'] == 6.30
+    assert res_bajo['antiguedad']['dias_vacaciones_proporcionales_totales'] == 0.0
 
 def test_cuadre_monto_deseado():
     fecha_ingreso = date(2023, 9, 18)
