@@ -122,6 +122,17 @@ def calcular_antiguedad_fechas(fecha_ingreso: date, fecha_baja: date):
     return anios, meses, dias_totales
 
 
+def _eventual_menor_un_anio(fecha_ingreso: date, fecha_baja: date) -> bool:
+    try:
+        aniversario = date(
+            fecha_ingreso.year + 1, fecha_ingreso.month, fecha_ingreso.day
+        )
+    except ValueError:
+        # Criterio provisional pendiente de confirmación laboral para años no bisiestos.
+        aniversario = date(fecha_ingreso.year + 1, 3, 1)
+    return fecha_baja < aniversario
+
+
 def obtener_dias_vacaciones(
     anios_servicio: float, tabla_vacaciones: List[Dict[str, Any]] = None
 ) -> int:
@@ -198,6 +209,11 @@ def calcular_vacaciones_proporcionales(
             dias_base,
             inicio_calculo,
         )
+
+    if tipo_norm == "EVENTUAL" and _eventual_menor_un_anio(
+        fecha_ingreso, fecha_baja
+    ):
+        return Decimal("0.00"), 0.0, 0, fecha_ingreso
 
     # 2. Normativa para Personal EVENTUAL (LFT por Años Cumplidos)
     # Años cumplidos
@@ -353,6 +369,10 @@ def calcular_finiquito(
 
     # 1. Antigüedad
     anios, meses, dias_totales = calcular_antiguedad_fechas(fecha_ingreso, fecha_baja)
+    eventual_menor_un_anio = (
+        (tipo_trabajador or "EVENTUAL").upper().strip() == "EVENTUAL"
+        and _eventual_menor_un_anio(fecha_ingreso, fecha_baja)
+    )
 
     anios_fraccionados = Decimal(str(round(anios + (meses / 12.0), 2)))
     dias_vac_prop, meses_vac_red, dias_vac_base, fecha_ult_aniv = (
@@ -364,12 +384,17 @@ def calcular_finiquito(
             tabla_vacaciones=tabla_vacaciones,
         )
     )
+
     dias_vac_disfrutados_dec = Decimal(str(dias_vacaciones_disfrutados or 0))
     dias_vac_anterior_dec = Decimal(str(dias_vacaciones_periodo_anterior or 0))
     dias_vacaciones_brutas_totales = dias_vac_prop + dias_vac_anterior_dec
-    dias_vacaciones_netas = max(Decimal("0.00"), dias_vacaciones_brutas_totales - dias_vac_disfrutados_dec).quantize(
-        Decimal("0.0001"), rounding=ROUND_HALF_UP
-    )
+    if eventual_menor_un_anio:
+        dias_vacaciones_netas = Decimal("0.0000")
+    else:
+        dias_vacaciones_netas = max(
+            Decimal("0.00"),
+            dias_vacaciones_brutas_totales - dias_vac_disfrutados_dec,
+        ).quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
     dias_vacaciones = dias_vacaciones_netas
 
     # Regla de redondeo de años de servicio para exenciones
@@ -843,6 +868,12 @@ def cuadrar_monto_deseado(
         tabla_vacaciones=tabla_vacaciones,
     )
     dias_prop_dec = Decimal(str(dias_prop))
+    eventual_menor_un_anio = (
+        (tipo_trabajador or "EVENTUAL").upper().strip() == "EVENTUAL"
+        and _eventual_menor_un_anio(fecha_ingreso, fecha_baja)
+    )
+    if eventual_menor_un_anio:
+        dias_prop_dec = Decimal("0.00")
 
     def evaluar_dias_netos(v_netos: Decimal):
         if v_netos >= dias_prop_dec:
@@ -886,23 +917,33 @@ def cuadrar_monto_deseado(
         if ingreso_bruto_mensual > 0
         else Decimal("1.0")
     )
-    max_dias = max(Decimal("1000.0"), (monto_obj / sueldo_diario) * Decimal("2.5"))
-    low = Decimal("0.0")
-    high = max_dias
-    minimo = evaluar_dias_netos(low)
-    maximo = evaluar_dias_netos(high)
-    if monto_obj < minimo or monto_obj > maximo:
-        raise ValueError(f"Monto objetivo fuera del rango alcanzable: {minimo:.2f} a {maximo:.2f}")
+    if eventual_menor_un_anio:
+        minimo = evaluar_dias_netos(Decimal("0.0"))
+        if monto_obj != minimo:
+            raise ValueError(
+                "No es posible alcanzar el monto solicitado mediante el ajuste "
+                "de vacaciones: el trabajador EVENTUAL no ha cumplido un año "
+                "de antigüedad y sus días de vacaciones aplicables son 0."
+            )
+        v_opt = Decimal("0.0")
+    else:
+        max_dias = max(Decimal("1000.0"), (monto_obj / sueldo_diario) * Decimal("2.5"))
+        low = Decimal("0.0")
+        high = max_dias
+        minimo = evaluar_dias_netos(low)
+        maximo = evaluar_dias_netos(high)
+        if monto_obj < minimo or monto_obj > maximo:
+            raise ValueError(f"Monto objetivo fuera del rango alcanzable: {minimo:.2f} a {maximo:.2f}")
 
-    for _ in range(50):
-        mid = (low + high) / Decimal("2")
-        val = evaluar_dias_netos(mid)
-        if val < monto_obj:
-            low = mid
-        else:
-            high = mid
+        for _ in range(50):
+            mid = (low + high) / Decimal("2")
+            val = evaluar_dias_netos(mid)
+            if val < monto_obj:
+                low = mid
+            else:
+                high = mid
 
-    v_opt = (low + high) / Decimal("2")
+        v_opt = (low + high) / Decimal("2")
 
     if v_opt >= dias_prop_dec:
         dias_ant_final = (v_opt - dias_prop_dec).quantize(
